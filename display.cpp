@@ -164,16 +164,16 @@ void display_reset(DisplayState& state) {
     state.last_vibdly_in = -1;
 }
 
-void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
+void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame) {
     // 1-Page Curated 4-Macro Controls:
     // Slot 0: Vowel (OOO .. III)
     // Slot 1: Shape (0 .. 100 sweeping through 3-Zone Body size & Nose size, Neutral at 50)
     // Slot 2: Vibes (0 .. 100 sweeping Vibrato, Vibrato Delay bloom & Resonance ring phase)
     // Slot 3: Delay (0 .. 100 single-slider Stone Temple Delay & 1..8 concentric rings)
-    const i32 p_vowel = param_1024(input.slots[0]);
-    const i32 p_shape = param_1024(input.slots[1]);
-    const i32 p_vibes = param_1024(input.slots[2]);
-    const i32 p_delay = param_1024(input.slots[3]);
+    const i32 p_vowel = param_1024(input.slots()[0]);
+    const i32 p_shape = param_1024(input.slots()[1]);
+    const i32 p_vibes = param_1024(input.slots()[2]);
+    const i32 p_delay = param_1024(input.slots()[3]);
 
     state.vowel_s = p_vowel;
     if (state.last_vowel_in < 0) {
@@ -198,14 +198,14 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
 
     // Format the 4 macro headers (Vowel: OOO..III; Shape, Vibes, Delay: 00..99 matching factory OP-XY synths):
     for (u32 pos = 0u; pos < 4u; ++pos) {
-        const u32 slot = input.shown[pos];
+        const u32 slot = input.shown(pos);
         char hbuf[8] = "";
         const char* val_str = "";
         if (slot == 0u) {
             const u32 v_idx = static_cast<u32>(clamp_d((p_vowel * 12 + 512) >> 10, 0, 12));
             val_str = VOWEL_BLENDS[v_idx];
         } else if (slot == 1u || slot == 2u || slot == 3u) {
-            format_00_99(hbuf, input.slots[slot]);
+            format_00_99(hbuf, input.slots()[slot]);
             val_str = hbuf;
         }
         opxy::draw::header(frame, pos, val_str);
@@ -218,7 +218,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
     } else if (abs_d(p_vowel - state.last_vowel_in) > 2) {
         state.last_vowel_in = p_vowel;
         state.vowel_hold_ticks = 22u;
-    } else if (state.vowel_hold_ticks > 0u && input.elapsed > 0) {
+    } else if (state.vowel_hold_ticks > 0u && input.elapsed() > 0) {
         state.vowel_hold_ticks -= 1u;
     }
 
@@ -230,16 +230,16 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
         state.last_ring_sig = ring_sig;
         state.vib_onset = 1024; // Always show full immediate wave response when turning Vibes/Delay!
         state.ring_hold_ticks = 28u;
-    } else if (state.ring_hold_ticks > 0u && input.elapsed > 0) {
+    } else if (state.ring_hold_ticks > 0u && input.elapsed() > 0) {
         state.ring_hold_ticks -= 1u;
     }
 
     // 3. Note Activity Envelope + Mouth Envelope + Immediate ADSR-Matched Ring Envelope + Polyphony Choir Monks
-    const u32 held_count = (input.held_notes != 0xffffffffu) ? input.held_notes : 0u;
+    const u32 held_count = (input.heldNotes().valueOr(opxy::draw::notes_unavailable) != 0xffffffffu) ? input.heldNotes().valueOr(opxy::draw::notes_unavailable) : 0u;
     const bool note_held = (held_count > 0u);
-    const bool new_note_event = (input.note_serial != state.last_serial);
+    const bool new_note_event = (input.noteSerial() != state.last_serial);
     if (new_note_event) {
-        state.last_serial = input.note_serial;
+        state.last_serial = input.noteSerial();
         state.note_env  = clamp_d(state.note_env  + 480, 480, 1024);
         // Articulate each sequenced note clearly while keeping rings smoothly open across sequence steps:
         state.mouth_env = (state.mouth_env > 680) ? 680 : clamp_d(state.mouth_env + 520, 520, 1024);
@@ -260,7 +260,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
 
     if (note_held) {
         state.note_env += (1024 - state.note_env + 3) >> 2;
-    } else if (input.elapsed > 0) {
+    } else if (input.elapsed() > 0) {
         state.note_env -= (state.note_env + 15) >> 4;
         if (state.note_env < 8) state.note_env = 0;
     }
@@ -268,7 +268,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
     const bool mouth_active = note_held || (state.vowel_hold_ticks > 0u);
     if (mouth_active) {
         state.mouth_env += (1024 - state.mouth_env + 3) >> 2;
-    } else if (input.elapsed > 0) {
+    } else if (input.elapsed() > 0) {
         state.mouth_env -= (state.mouth_env + 7) >> 3;
         if (state.mouth_env < 8) state.mouth_env = 0;
     }
@@ -276,7 +276,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
     const bool rings_active = note_held || (state.ring_hold_ticks > 0u);
     if (rings_active) {
         state.ring_env += (1024 - state.ring_env + 3) >> 2;
-        if (input.elapsed > 0) {
+        if (input.elapsed() > 0) {
             state.vib_bloom_ticks = (state.vib_bloom_ticks + 1u) & 0x7fffffffu;
             const u32 hold_frames = static_cast<u32>(3 + (((1024 - p_vibes) * 8) >> 10)); // 11..3 frames
             if (state.vib_bloom_ticks > hold_frames) {
@@ -284,7 +284,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
                 state.vib_onset = clamp_d(state.vib_onset + bloom_step, 0, 1024);
             }
         }
-    } else if (input.elapsed > 0 && state.ring_env > 0) {
+    } else if (input.elapsed() > 0 && state.ring_env > 0) {
         state.vib_bloom_ticks = (state.vib_bloom_ticks + 1u) & 0x7fffffffu;
         const i32 decay_rate = 56 - ((delay * 20) >> 10);
         const i32 step = 12 + ((state.ring_env * decay_rate) >> 10);
@@ -301,7 +301,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
     // Continuous 60fps Temple Delay rotation in tenths of a degree (0..3599):
     // Hypnotic rotation from 0.8 deg/frame at Vibes 00 up to a gentle 1.2 deg/frame max at Vibes 99.
     const i32 active_env = (env > r_env) ? env : r_env;
-    if (!input.reduced_motion && active_env > 0 && input.elapsed > 0) {
+    if (!input.reducedMotion() && active_env > 0 && input.elapsed() > 0) {
         const i32 speed_tenths = 8 + ((vibes * 4) >> 10);
         const i32 deg_step = clamp_d((speed_tenths * active_env + 512) >> 10, 2, 12);
         state.wave_phase = (state.wave_phase + deg_step) % 3600;
@@ -360,7 +360,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
     }
 
     for (u32 i = 0; i < 256u; ++i) {
-        frame.nodes[i] = Node{0, 0, 1024, 1024, 0, 1, opxy::draw::keep};
+        frame.nodes[i] = Node{0, 0, 1024, 1024, 0, 1, opxy::draw::Paint::keep};
     }
 
     const i32 cx = 240;
@@ -557,7 +557,7 @@ void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) 
             frame.nodes[nid].cos = turn_ring.cos;
             frame.nodes[nid].sin = turn_ring.sin;
             frame.nodes[nid].shade = r_idx; // Bright Center (0) -> Dark Outside (7)
-            frame.nodes[nid].paint = opxy::draw::keep;
+            frame.nodes[nid].paint = opxy::draw::Paint::keep;
         }
     }
 }

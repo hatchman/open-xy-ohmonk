@@ -5,7 +5,7 @@
 //   FOF vocal synthesis algorithm attributed to Xavier Rodet (IRCAM),
 //   inspired by AudioNerdz Ohmonk (2002).
 
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace ohmonk {
 

@@ -1,6 +1,6 @@
 #pragma once
-#include <opxy/draw.hpp>
-#include <opxy/types.hpp>
+#include <opxy/ui/Drawing.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace ohmonk {
 using opxy::i32;
@@ -38,5 +38,5 @@ static_assert(sizeof(DisplayState) == 100, "DisplayState size matches definition
 typedef opxy::draw::Frame<0, 0, 256, 4, 9> Frame;
 
 void display_reset(DisplayState&);
-void display(DisplayState&, const opxy::draw::Input&, Frame&);
+void display(DisplayState&, const opxy::SynthScreenInput&, Frame&);
 } // namespace ohmonk

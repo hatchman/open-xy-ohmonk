@@ -1,6 +1,6 @@
 #pragma once
-#include <opxy/audio.hpp>
-#include <opxy/types.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace ohmonk {
 using opxy::i16;

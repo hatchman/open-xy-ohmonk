@@ -173,7 +173,7 @@ int main() {
         in.slots[i] = dparams[i];
     }
     ohmonk::Frame frame = {};
-    display(ds, in, frame);
+    display(ds, opxy::SynthScreenInput{in, false, {}, {}, {}}, frame);
     assert(opxy::draw::valid(frame));
     return 0;
 }

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "ohmonk",
   "name": "Ohmonk",
   "parameters": [
@@ -12,7 +12,9 @@
         "minimum": 0,
         "maximum": 100
       },
-      "display": "percent"
+      "slot": 0,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "size",
@@ -23,7 +25,9 @@
         "minimum": 0,
         "maximum": 100
       },
-      "display": "percent"
+      "slot": 1,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "vibrato",
@@ -34,7 +38,9 @@
         "minimum": 0,
         "maximum": 100
       },
-      "display": "percent"
+      "slot": 2,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "delay",
@@ -45,7 +51,9 @@
         "minimum": 0,
         "maximum": 100
       },
-      "display": "percent"
+      "slot": 3,
+      "unit": "none",
+      "caption": "stock00to99"
     }
   ],
   "presets": {
@@ -101,5 +109,30 @@
       "texts": 4,
       "palette": 9
     }
+  },
+  "savedOrder": {
+    "parameters": [
+      [
+        "vowel",
+        false,
+        []
+      ],
+      [
+        "size",
+        false,
+        []
+      ],
+      [
+        "vibrato",
+        false,
+        []
+      ],
+      [
+        "delay",
+        false,
+        []
+      ]
+    ],
+    "shift": []
   }
 }

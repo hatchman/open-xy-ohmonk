@@ -1,5 +1,5 @@
 #include "core.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 #include "tables.h"
 
 // Fixed-point Q31 port of MonkSynth by Jonathan Taylor (https://github.com/JonET/monksynth),
